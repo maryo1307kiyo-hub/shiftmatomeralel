@@ -486,6 +486,7 @@
     <button class="menu-item-btn" onclick="openFlashGameSetup();closeMenu()" title="フラッシュ会計">🧮</button>
     <button class="menu-item-btn menu-item-yg" id="menuYg" style="display:none" onclick="ygOpen();closeMenu()" title="寄せ書き">寄せ書き</button>
     <button class="menu-item-btn menu-item-text" onclick="yrOpen();closeMenu()" title="年間ランキング">🏆年間</button>
+    <button class="menu-item-btn menu-item-text" onclick="window.open('https://koitya.github.io/dice-inferno/','_blank');closeMenu()" title="ダイス・インフェルノ">🎲ダイス</button>
     <button class="menu-item-btn menu-item-vs" onclick="vsOpen();closeMenu()" title="フラッシュ対戦">対戦</button>
     <button class="menu-item-btn menu-item-text" onclick="openApplyMenu();closeMenu()" title="シフト申請">シフト申請</button>
   </div>
@@ -3481,7 +3482,7 @@ gsRefreshResume();
 // ===== アプリ本体の更新チェック =====
 // ホーム画面に追加した人は再読み込みボタンが無いので、古い画面のまま残りやすい。
 // 開いた時・戻ってきた時にサーバーの最新版と番号を比べ、違えば自動で読み込み直す。
-const APP_BUILD = '2026-11-19a';   // ← index.html を更新するたびに変える
+const APP_BUILD = '2026-11-23a';   // ← index.html を更新するたびに変える
 let appCheckAt = 0;
 async function appUpdateCheck(){
   if(Date.now() - appCheckAt < 60*1000) return;   // 1分に1回まで
