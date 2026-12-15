@@ -180,6 +180,19 @@
     .vs-res-row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);font-size:13px}
     .vs-res-ok{color:var(--accent3)}
     .vs-res-ng{color:var(--muted)}
+    /* メニュー（下から出るシート） */
+    .menu-fab{position:relative}
+    .mn-overlay{position:fixed;inset:0;background:#000000aa;z-index:390;display:none;align-items:flex-end;justify-content:center}
+    .mn-overlay.open{display:flex}
+    .mn-sheet{background:var(--bg);border-top:var(--px) solid var(--accent);width:100%;max-width:520px;padding:10px 16px calc(16px + env(safe-area-inset-bottom));max-height:85vh;overflow-y:auto;animation:mnUp .18s ease-out}
+    @keyframes mnUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+    .mn-grip{width:40px;height:4px;background:var(--border);margin:0 auto 8px}
+    .mn-sec{font-size:11px;color:var(--muted);margin:12px 0 6px;letter-spacing:.1em}
+    .mn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .mn-tile{position:relative;background:var(--surface);border:2px solid var(--border);color:var(--text);font-family:'DotGothic16',monospace;font-size:11px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;line-height:1.3}
+    .mn-tile:active{transform:translate(1px,1px)}
+    .mn-ic{font-size:22px;line-height:1}
+    .mn-green{border-color:var(--accent3)} .mn-orange{border-color:var(--accent4)} .mn-purple{border-color:#bb77dd}
     /* 寄せ書き */
     .yg-overlay{position:fixed;inset:0;background:var(--bg);z-index:380;display:flex;flex-direction:column;overflow-y:auto}
     .yg-overlay.hidden{display:none}
@@ -480,17 +493,30 @@
 
 <!-- メニュー（左下） -->
 <div class="menu-wrap" id="menuWrap">
-  <div class="menu-items" id="menuItems">
-    <button class="menu-item-btn" onclick="openMypage();closeMenu()" title="マイページ">👤</button>
-    <button class="menu-item-btn" onclick="openFortune();closeMenu()" title="今日の運勢">🔮</button>
-    <button class="menu-item-btn" onclick="openFlashGameSetup();closeMenu()" title="フラッシュ会計">🧮</button>
-    <button class="menu-item-btn menu-item-yg" id="menuYg" style="display:none" onclick="ygOpen();closeMenu()" title="寄せ書き">寄せ書き</button>
-    <button class="menu-item-btn menu-item-text" onclick="yrOpen();closeMenu()" title="年間ランキング">🏆年間</button>
-    <button class="menu-item-btn menu-item-text" onclick="window.open('https://koitya.github.io/dice-inferno/','_blank');closeMenu()" title="ダイス・インフェルノ">🎲ダイス</button>
-    <button class="menu-item-btn menu-item-vs" onclick="vsOpen();closeMenu()" title="フラッシュ対戦">対戦</button>
-    <button class="menu-item-btn menu-item-text" onclick="openApplyMenu();closeMenu()" title="シフト申請">シフト申請</button>
-  </div>
   <button class="menu-fab" id="menuFab" onclick="toggleMenu()">MENU</button>
+</div>
+<div class="mn-overlay" id="menuSheet" onclick="if(event.target.id==='menuSheet')closeMenu()">
+  <div class="mn-sheet">
+    <div class="mn-grip"></div>
+    <div class="mn-sec">よく使う</div>
+    <div class="mn-grid">
+      <button class="mn-tile mn-green" onclick="closeMenu();openApplyMenu()"><span class="mn-ic">📝</span>シフト申請</button>
+      <button class="mn-tile" onclick="closeMenu();openMypage()"><span class="mn-ic">👤</span>マイページ</button>
+    </div>
+    <div class="mn-sec">みんな</div>
+    <div class="mn-grid">
+      <button class="mn-tile" onclick="closeMenu();yrOpen()"><span class="mn-ic">🏆</span>年間ランキング</button>
+      <button class="mn-tile mn-orange" id="menuYg" style="display:none" onclick="closeMenu();ygOpen()"><span class="mn-ic">✉</span>寄せ書き</button>
+    </div>
+    <div class="mn-sec">あそぶ</div>
+    <div class="mn-grid">
+      <button class="mn-tile" onclick="closeMenu();openFlashGameSetup()"><span class="mn-ic">🧮</span>フラッシュ会計</button>
+      <button class="mn-tile mn-purple" onclick="closeMenu();vsOpen()"><span class="mn-ic">⚔</span>フラッシュ対戦</button>
+      <button class="mn-tile" onclick="closeMenu();window.open('https://koitya.github.io/dice-inferno/','_blank')"><span class="mn-ic">🎲</span>ダイス</button>
+      <button class="mn-tile" onclick="closeMenu();openFortune()"><span class="mn-ic">🔮</span>今日の運勢</button>
+    </div>
+    <button class="btn-px btn-ghost btn-sm" style="width:100%;margin-top:14px;" onclick="closeMenu()">閉じる</button>
+  </div>
 </div>
 
 <!-- 占いモーダル -->
@@ -2059,10 +2085,11 @@ function retryFlashGame(){
 
 
 function toggleMenu(){
-  document.getElementById('menuWrap').classList.toggle('open');
+  const el = document.getElementById('menuSheet');
+  el.classList.toggle('open');
 }
 function closeMenu(){
-  document.getElementById('menuWrap').classList.remove('open');
+  document.getElementById('menuSheet').classList.remove('open');
 }
 
 
@@ -3482,7 +3509,7 @@ gsRefreshResume();
 // ===== アプリ本体の更新チェック =====
 // ホーム画面に追加した人は再読み込みボタンが無いので、古い画面のまま残りやすい。
 // 開いた時・戻ってきた時にサーバーの最新版と番号を比べ、違えば自動で読み込み直す。
-const APP_BUILD = '2026-11-23a';   // ← index.html を更新するたびに変える
+const APP_BUILD = '2026-12-15c';   // ← index.html を更新するたびに変える
 let appCheckAt = 0;
 async function appUpdateCheck(){
   if(Date.now() - appCheckAt < 60*1000) return;   // 1分に1回まで
