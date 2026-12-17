@@ -78,6 +78,53 @@ export default async function handler(req, res) {
     }
 
     // --- 蓄積データの取得（今後の分析用） ---
+    // --- 集計済みサマリー（画面表示用） ---
+    if (action === 'summary') {
+      const { groupId } = req.query;
+      if (!groupId) return res.status(400).json({ error: 'groupId required' });
+      const dates = (await rGet(`survey-index:${groupId}`)) || [];
+      const days = [];
+      let totalAnswers = 0;
+
+      for (const d of [...dates].sort().reverse()) {
+        const list = (await rGet(`survey:${groupId}:${d}`)) || [];
+        if (!list.length) continue;
+        totalAnswers += list.length;
+
+        const onsite = list.filter(x => x && x.worked === '入ってた');
+        const avg = (key) => {
+          const v = onsite.map(x => x && x[key]).filter(x => typeof x === 'number');
+          return v.length ? Math.round(v.reduce((a,b) => a+b, 0) / v.length * 10) / 10 : null;
+        };
+        const tally = {};
+        for (const x of onsite) if (x && x.alcohol) tally[x.alcohol] = (tally[x.alcohol] || 0) + 1;
+        const alcohol = Object.entries(tally).sort((a,b) => b[1] - a[1])[0];
+
+        days.push({
+          date: d,
+          eventName: (list.find(x => x && x.eventName) || {}).eventName || null,
+          answers: list.length,
+          onsite: onsite.length,
+          crowd: avg('crowd'),
+          food: avg('food'),
+          alcohol: alcohol ? alcohol[0] : null,
+          alcoholVotes: tally,
+        });
+      }
+
+      // 全体平均
+      const nums = k => days.map(x => x[k]).filter(x => typeof x === 'number');
+      const mean = a => a.length ? Math.round(a.reduce((p,c)=>p+c,0)/a.length*10)/10 : null;
+
+      return res.status(200).json({
+        days,
+        totalDays: days.length,
+        totalAnswers,
+        avgCrowd: mean(nums('crowd')),
+        avgFood: mean(nums('food')),
+      });
+    }
+
     if (action === 'list') {
       const { groupId, date } = req.query;
       if (!groupId) return res.status(400).json({ error: 'groupId required' });
